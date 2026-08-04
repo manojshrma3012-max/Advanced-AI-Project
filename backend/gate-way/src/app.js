@@ -13,7 +13,7 @@ app.use(cors({
 }));
 app.use(express.json())
 app.use(cookieParser())
-app.use('/api/auth',proxy(process.env.AUTH_SERVICE_URL))
-app.get('/api/me',authmiddleware,getUserProfile)
+app.use('/auth',proxy(process.env.AUTH_SERVICE_URL))
+app.get('/me',authmiddleware,getUserProfile)
 
 export default app

@@ -39,10 +39,10 @@ export const login = async (req,res,next)=>{
       } else {
          const sessionID = crypto.randomUUID()
         await redis.set(`session:${sessionID}`, JSON.stringify({
-            userId : newUser._id,
-            name : newUser.name,
-            email : newUser.email,
-            avatar : newUser.avatar
+            userId : existUser._id,
+            name : existUser.name,
+            email : existUser.email,
+            avatar : existUser.avatar
         }), 'EX', 60 * 60 * 24 * 7)
         res.cookie('sessionID',sessionID,{
             httpOnly : true,

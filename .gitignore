@@ -67,3 +67,4 @@ firebase-debug.log
 # ==========================
 *.tgz
 *.zip
+backend/services/auth/serviceAccountKey.json

@@ -12,7 +12,7 @@ const Home = () => {
        console.log('success')
         console.log(data.user)
         const token = await data.user.getIdToken()
-        const result = await api.post('/api/auth/login',{token: token})
+        const result = await api.post('/auth/login',{token: token})
         console.log(result)
     }catch(err){
       console.log(err)
