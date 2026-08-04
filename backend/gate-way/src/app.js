@@ -5,6 +5,7 @@ import cors from "cors";
 import { getUserProfile } from './controllers/user.controller.js'
 import cookieParser from 'cookie-parser'
 import {authmiddleware} from './middlewares/auth.middleware.js'
+import { addheader as proxyWithHeaders } from './utils/proxyWithHeaders.js'
 dotenv.config()
 const app = express()
 app.use(cors({
@@ -14,6 +15,7 @@ app.use(cors({
 app.use(express.json())
 app.use(cookieParser())
 app.use('/auth',proxy(process.env.AUTH_SERVICE_URL))
+app.use('/chat', proxyWithHeaders(process.env.CHAT_SERVICE_URL))
 app.get('/me',authmiddleware,getUserProfile)
 
 export default app
