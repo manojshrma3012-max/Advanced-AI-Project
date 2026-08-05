@@ -79,11 +79,11 @@ export const saveChat = async (req,res)=>{
         })
     }
 }
-export const get = async (req,res)=>{
-    const {conversationId} = req.body
+export const getChats = async (req,res)=>{
+   
     try{
         const messages = await Chat.find({
-            ConversationId : conversationId
+            ConversationId : req.params.convoID
         }).sort({createdAt : -1})
         res.status(200).json({
             success : true,

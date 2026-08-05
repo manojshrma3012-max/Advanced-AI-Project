@@ -5,5 +5,5 @@ ChatRouter.get('/create-convo',chatController.createConversation)
 ChatRouter.get('/get-convo',chatController.getConversation)
 ChatRouter.put('/update-convo',chatController.updateConversation)
 ChatRouter.post('/create-chat',chatController.saveChat)
-ChatRouter.post('/get-chats',chatController.getChats)
+ChatRouter.get('/get-chats/:convoID',chatController.getChats)
 export default ChatRouter
