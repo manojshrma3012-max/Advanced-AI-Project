@@ -1,0 +1,11 @@
+import api from "../../utils/axios"
+
+export const createConversation= async ()=>{
+
+    try {
+        const {data} = await api.get('/chat/create-convo')
+        return data
+    } catch (error) {
+       return new Error(error)
+    }
+}

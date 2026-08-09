@@ -53,4 +53,4 @@ graph.addEdge("ppt","__end__")
 graph.addEdge("image","__end__")
 graph.addEdge("coding","__end__")
 
-export const graph = workflow.compile()
+export const agenticgraph = workflow.compile()

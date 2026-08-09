@@ -4,6 +4,9 @@ import UserStore from "../store/UserStore.js";
 import { FcGoogle } from "react-icons/fc";
 
 import api from '../../utils/axios.js';
+import Sidebar from "../components/Sidebar.jsx";
+import Chatarea from "../components/Chatarea.jsx";
+import Artifact from "../components/Artifact.jsx";
 
 const Home = () => {
   const user = UserStore((state)=>state.user)
@@ -25,6 +28,12 @@ const Home = () => {
   }
   return (
     <div className="flex h-screen bg-[#0d0f14] overflow-hidden text-white">
+      <Sidebar/>
+      <Chatarea/>
+      <Artifact/>
+
+
+
      {!user && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur">
         <div className="w-85 bg-[#13151c] border border-white/8 rounded-2xl p-7 flex flex-col gap-5">
           <div className="flex flex-col gap-1">
@@ -45,6 +54,10 @@ const Home = () => {
         </div>
       </div>}
     </div>
+
+
+
+
   )
 }
 
