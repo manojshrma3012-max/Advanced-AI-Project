@@ -2,29 +2,33 @@ import { PanelLeftIcon, PenBoxIcon, Plus } from 'lucide-react'
 import { useEffect } from 'react'
 import { getconversation } from '../features/Getconversation.js'
 import useChatStore from '../store/ChatStore.js'
+import UserStore from '../store/UserStore.js'
 import { createConversation } from '../features/Createconvo.js'
 
 const Sidebar = () => {
+    const user = UserStore((state) => state.user)
     const setconversations = useChatStore((state)=>state.setConversations)
     const addconversations = useChatStore((state)=>state.addConversation)
+    const selectConvo = useChatStore((state)=>state.selectConvo)
     const conversations = useChatStore((state)=>state.conversations)
-    const selectconv = useChatStore((state)=>state.selectedConv)
+
    useEffect(()=>{
     const getconvo = async ()=>{
-        console.log('getting data')
         const data = await getconversation()
-        console.log(data)
-        console.log(data.coversation)
-        setconversations(data.conversation)
+        if (data && data.conversation) {
+          setconversations(data.conversation)
+        }
     }
     getconvo()
    },[setconversations])
+
    const createconvo = async ()=>{
     const data = await createConversation()
-    console.log(data)
-    addconversations(data.conversation)
-
+    if (data && data.conversation) {
+      addconversations(data.conversation)
+    }
    }
+
     return (
         <div className="fixed lg:static inset-y-0 left-0 z-50 w-67.5 h-screen shrink-0 bg-[#0d0f14] border-r border-white/6">
             <div className="flex flex-col h-full">
@@ -39,7 +43,8 @@ const Sidebar = () => {
                       free
                     </span>
                     <button className='flex items-center justify-center w-7 h-7 rounded-lg hover:text-slate-200 text-slate-500 hover:bg-white/[0.05] transition-colors duration-150 bg-transparent border-none cursor-pointer'
-                    onClick={()=>setcollapse(true)}>
+                    onClick={()=>{}}
+                    aria-label="Toggle sidebar options">
                       <PenBoxIcon size={14}/>
                     </button>
                 </div>
@@ -49,30 +54,61 @@ const Sidebar = () => {
                           <Plus size={15}/>
                           New Chat
                     </button>
-                  
-
                 </div>
 
-                {conversations.length==0 ? 
-               <div className='px-5 pt-4 pb-1.5 text-[10.5px] font-semibold uppercase tracking-widest text-slate-600'>
-               NO RECENT CONVERSATIONS
-                </div>
-                :
-                <div className='px-5 pt-4 pb-1.5 text-[10.5px] font-semibold uppercase tracking-widest text-slate-600'>
+                {user ? (
+                  <div className='px-4 pb-4 border-b border-white/12'>
+                    <div className='flex items-center gap-3'>
+                      {user.photoURL ? (
+                        <img
+                          src={user.photoURL}
+                          alt={user.displayName || 'User avatar'}
+                          className='w-11 h-11 rounded-full object-cover'
+                        />
+                      ) : (
+                        <div className='w-11 h-11 rounded-full bg-slate-700 flex items-center justify-center text-slate-300 text-sm'>
+                          {user.displayName?.charAt(0).toUpperCase() || 'U'}
+                        </div>
+                      )}
+                      <div className='min-w-0'>
+                        <p className='text-sm font-semibold text-slate-100 truncate'>
+                          {user.displayName || 'Signed-in user'}
+                        </p>
+                        <p className='text-xs text-slate-500 truncate'>
+                          {user.email || 'No email available'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ) : null}
+
+                {conversations.length === 0 ? 
+                  <div className='px-5 pt-4 pb-1.5 text-[10.5px] font-semibold uppercase tracking-widest text-slate-600'>
+                    NO RECENT CONVERSATIONS
+                  </div>
+                  :
+                  <div className='px-5 pt-4 pb-1.5 text-[10.5px] font-semibold uppercase tracking-widest text-slate-600'>
                     RECENT CONVERSATIONS
-                </div>}
+                  </div>
+                }
 
-
-                <div className='flex-1 overflow-y-auto px-2.5 pb-2 [scrollbar-width:none] [& ::- webkit-scrollbar]:hidden'>
-                    {
-                      conversations.map((conv,idx)=>{
-                        
-                      })
-                    }
-
+                <div className='flex-1 overflow-y-auto px-2.5 pb-2 [scrollbar-width:none] [& ::-webkit-scrollbar]:hidden'>
+                    {conversations.map((conv, idx) => (
+                      <button
+                        key={conv._id || idx}
+                        type='button'
+                        onClick={() => selectConvo(conv)}
+                        className='w-full flex flex-col gap-1 rounded-xl border border-white/10 bg-white/5 px-3 py-3 text-left text-sm text-slate-200 transition hover:border-white/20 hover:bg-white/10 mb-2'
+                      >
+                        <span className='font-medium truncate'>{conv.title || `Conversation ${idx + 1}`}</span>
+                        {conv.updatedAt ? (
+                          <span className='text-[11px] text-slate-500'>
+                            {new Date(conv.updatedAt).toLocaleString()}
+                          </span>
+                        ) : null}
+                      </button>
+                    ))}
                 </div>
-                
-
             </div>
         </div>
     )
