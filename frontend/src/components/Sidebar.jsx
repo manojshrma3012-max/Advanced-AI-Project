@@ -1,14 +1,19 @@
-import { PanelLeftIcon, PenBoxIcon, Plus } from 'lucide-react'
-import { useEffect } from 'react'
+import { MessagesSquare, PanelLeftIcon, PenBoxIcon, Plus, User } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { getconversation } from '../features/Getconversation.js'
 import useChatStore from '../store/ChatStore.js'
 import { createConversation } from '../features/Createconvo.js'
+import UserStore from '../store/UserStore.js'
 
 const Sidebar = () => {
     const setconversations = useChatStore((state)=>state.setConversations)
     const addconversations = useChatStore((state)=>state.addConversation)
     const conversations = useChatStore((state)=>state.conversations)
-    const selectconv = useChatStore((state)=>state.selectedConv)
+    const selectconv = useChatStore((state)=>state. selectConvo)
+    const selected = useChatStore((state)=>state. selectedConv)
+    const user = UserStore((state)=>state.user)
+    const [error, seterror] = useState(false)
+    
    useEffect(()=>{
     const getconvo = async ()=>{
         console.log('getting data')
@@ -65,12 +70,53 @@ const Sidebar = () => {
 
                 <div className='flex-1 overflow-y-auto px-2.5 pb-2 [scrollbar-width:none] [& ::- webkit-scrollbar]:hidden'>
                     {
-                      conversations.map((conv,idx)=>{
+                      conversations.map((conv)=>{
+                        const isactive = conv?._id==selected?._id
+                  
+                        return (
+                        <div 
+                        onClick={()=>selectconv(conv)}
+                        className={`flex items-center gap-2.5 cursor-pointer mb-0.5 px-3 py-2.5 rounded-[10px] border transition-colors duration-150 ${isactive} ? bg-indigo-500/10 border-indigo-500/[0.18] : bg-white/[0.05] border-transparent`}>
+                            <MessagesSquare/>
+                            <span>{conv.title || "Ne Chat"}</span>
+                            
+                        </div>
+                        )
                         
                       })
                     }
 
                 </div>
+
+                <div className='h-px mx-2.5 bg-white/[0.6]'>
+                 <div className='px-3.5 py-3.5'>
+                    {
+                        user ? (<div className='flex items-center gap-2.5 cursor-pointer rounded-xl px-3 py-2.5 hover:bg-white/[0.05] transition-colors duration-150'>
+                            <div className='relative shrink-0'>
+                                {
+                                    (user?.avatar  || !error)
+                                    ?
+                                    <img src={user.avatar}  onError={()=>seterror(true)}/>
+                                
+                                    :
+                                    <User/>
+                                }
+
+                            </div>
+                            <div>
+                                {user.name}
+                            </div>
+
+                        </div>) :
+                         (<button>
+                            Login
+                         </button>)
+                    }
+
+                 </div>
+
+                </div>
+
                 
 
             </div>
