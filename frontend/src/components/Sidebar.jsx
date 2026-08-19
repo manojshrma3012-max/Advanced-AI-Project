@@ -4,6 +4,7 @@ import { getconversation } from '../features/Getconversation.js'
 import useChatStore from '../store/ChatStore.js'
 import { createConversation } from '../features/Createconvo.js'
 import UserStore from '../store/UserStore.js'
+import { logout } from '../features/logout.js'
 
 const Sidebar = () => {
     const setconversations = useChatStore((state)=>state.setConversations)
@@ -12,6 +13,7 @@ const Sidebar = () => {
     const selectconv = useChatStore((state)=>state. selectConvo)
     const selected = useChatStore((state)=>state. selectedConv)
     const user = UserStore((state)=>state.user)
+    const clearuser = UserStore((state)=>state.clearuser)
     const [error, seterror] = useState(false)
     
    useEffect(()=>{
@@ -91,23 +93,30 @@ const Sidebar = () => {
                 <div className='h-px mx-2.5 bg-white/[0.6]'>
                  <div className='px-3.5 py-3.5'>
                     {
-                        user ? (<div className='flex items-center gap-2.5 cursor-pointer rounded-xl px-3 py-2.5 hover:bg-white/[0.05] transition-colors duration-150'>
-                            <div className='relative shrink-0'>
-                                {
-                                    (user?.avatar  || !error)
-                                    ?
-                                    <img src={user.avatar}  onError={()=>seterror(true)}/>
-                                
-                                    :
-                                    <User/>
-                                }
+                        user ? (
+                        <div className='flex items-center justify-between gap-2.5'>
+                            <div className='flex items-center gap-2.5 cursor-pointer rounded-xl px-3 py-2.5 hover:bg-white/[0.05] transition-colors duration-150'>
+                                <div className='relative shrink-0'>
+                                    {
+                                        (user?.avatar  || !error)
+                                        ?
+                                        <img src={user.avatar}  onError={()=>seterror(true)}/>
+                                    
+                                        :
+                                        <User/>
+                                    }
+
+                                </div>
+                                <div>
+                                    {user.name}
+                                </div>
 
                             </div>
-                            <div>
-                                {user.name}
-                            </div>
-
-                        </div>) :
+                            <button onClick={async ()=>{ try{ await logout(); clearuser(); }catch(err){ console.log(err) } }} className='text-sm text-slate-300 hover:text-white px-3 py-1 rounded-md bg-transparent border border-white/6'>
+                                Logout
+                            </button>
+                        </div>
+                        ) :
                          (<button>
                             Login
                          </button>)
