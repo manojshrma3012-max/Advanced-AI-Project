@@ -2,6 +2,7 @@ import express from 'express'
 import { handleerror } from './middlewares/error.middleware.js'
 import authrouter from './routes/auth.routes.js'
 import cors from "cors";
+import cookieParser from 'cookie-parser'
 const app = express()
 
 app.use(cors({
@@ -10,7 +11,7 @@ app.use(cors({
 }));
 
 app.use(express.json())
-
+app.use(cookieParser())
 
 app.use('/',authrouter)
 app.use(handleerror)

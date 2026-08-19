@@ -15,6 +15,7 @@ const Sidebar = () => {
     const user = UserStore((state)=>state.user)
     const clearuser = UserStore((state)=>state.clearuser)
     const [error, seterror] = useState(false)
+    const [logoutError, setLogoutError] = useState('')
     
    useEffect(()=>{
     const getconvo = async ()=>{
@@ -112,7 +113,19 @@ const Sidebar = () => {
                                 </div>
 
                             </div>
-                            <button onClick={async ()=>{ try{ await logout(); clearuser(); }catch(err){ console.log(err) } }} className='text-sm text-slate-300 hover:text-white px-3 py-1 rounded-md bg-transparent border border-white/6'>
+                            <button onClick={async ()=>{ 
+                                try{ 
+                                    setLogoutError('')
+                                    const response = await logout();
+                                    if(response?.success){
+                                        clearuser();
+                                    } else {
+                                        throw new Error(response?.message || 'Logout failed. Please try again.')
+                                    }
+                                }catch(err){
+                                    setLogoutError(err?.message || 'Logout failed. Please try again.')
+                                }
+                            }} className='text-sm text-slate-300 hover:text-white px-3 py-1 rounded-md bg-transparent border border-white/6'>
                                 Logout
                             </button>
                         </div>
@@ -121,6 +134,7 @@ const Sidebar = () => {
                             Login
                          </button>)
                     }
+                    {logoutError && <p className='mt-2 text-xs text-red-400'>{logoutError}</p>}
 
                  </div>
 
