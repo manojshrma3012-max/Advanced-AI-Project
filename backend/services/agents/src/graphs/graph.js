@@ -9,7 +9,8 @@ import { ppt } from "../../agent/ppt.agent.js";
 import { coding } from "../../agent/coding.agent.js";
 
 
-const workflow = new StateGraph(state)
+
+const graph = new StateGraph(state)
 graph.addNode("router",router)
 graph.addNode("search",search)
 graph.addNode("chat",chat)
@@ -53,4 +54,4 @@ graph.addEdge("ppt","__end__")
 graph.addEdge("image","__end__")
 graph.addEdge("coding","__end__")
 
-export const agenticgraph = workflow.compile()
+export const agenticgraph = graph.compile()

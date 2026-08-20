@@ -16,12 +16,12 @@ export async function genresponse(req,res){
         prompt : input,conversationID:conversationID
     })
     console.log(resp)
-    res.staus(200).json({
+    res.status(200).json({
         aimessage : resp.aiResp
     })
     
    } catch (error) {
-    res.staus(500).json({
+    res.status(500).json({
         message : error.message
     })
     

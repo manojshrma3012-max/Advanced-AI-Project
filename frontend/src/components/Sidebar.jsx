@@ -1,127 +1,220 @@
-import { MessagesSquare, PanelLeftIcon, PenBoxIcon, Plus, User } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { getconversation } from '../features/Getconversation.js'
-import useChatStore from '../store/ChatStore.js'
-import { createConversation } from '../features/Createconvo.js'
-import UserStore from '../store/UserStore.js'
+import {
+  Coins,
+  LogOut,
+  MessagesSquare,
+  PanelLeftIcon,
+  PanelRight,
+  PenBoxIcon,
+  Plus,
+  User,
+} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { getconversation } from '../features/Getconversation.js';
+import { createConversation } from '../features/Createconvo.js';
+import { logout } from '../features/logout.js';
+import useChatStore from '../store/ChatStore.js';
+import UserStore from '../store/UserStore.js';
 
 const Sidebar = () => {
-    const setconversations = useChatStore((state)=>state.setConversations)
-    const addconversations = useChatStore((state)=>state.addConversation)
-    const conversations = useChatStore((state)=>state.conversations)
-    const selectconv = useChatStore((state)=>state. selectConvo)
-    const selected = useChatStore((state)=>state. selectedConv)
-    const user = UserStore((state)=>state.user)
-    const [error, seterror] = useState(false)
-    
-   useEffect(()=>{
-    const getconvo = async ()=>{
-        console.log('getting data')
-        const data = await getconversation()
-        console.log(data)
-        console.log(data.coversation)
-        setconversations(data.conversation)
-    }
-    getconvo()
-   },[setconversations])
-   const createconvo = async ()=>{
-    const data = await createConversation()
-    console.log(data)
-    addconversations(data.conversation)
+  const setConversations = useChatStore((state) => state.setConversations);
+  const addConversation = useChatStore((state) => state.addConversation);
+  const conversations = useChatStore((state) => state.conversations);
+  const selectConvo = useChatStore((state) => state.selectConvo);
+  const selected = useChatStore((state) => state.selectedConv);
+  const user = UserStore((state) => state.user);
+  const setUser = UserStore((state) => state.setUser);
+  const [collapsed, setCollapsed] = useState(false);
+  const [imageError, setImageError] = useState(false);
 
+  useEffect(() => {
+   const fetchConversations = async () => {
+     const data = await getconversation();
+     if (Array.isArray(data?.conversation)) {
+       setConversations(data.conversation);
+     }
+   };
+
+   fetchConversations();
+  }, [setConversations]);
+
+  const handleCreateConversation = async () => {
+   const data = await createConversation();
+   if (data?.conversation) {
+     addConversation(data.conversation);
    }
-    return (
-        <div className="fixed lg:static inset-y-0 left-0 z-50 w-67.5 h-screen shrink-0 bg-[#0d0f14] border-r border-white/6">
-            <div className="flex flex-col h-full">
-                <div className="flex items-center gap-2.5 px-4 py-4 border-b border-white/12">
-                    <div className='hidden lg:flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-white/[0.05] transition-colors duration-150 bg-transparent border-none cursor-pointer '>
-                        <PanelLeftIcon />
-                    </div>
-                    <span className='text-[16px] font-semibold text-slate-100 tracking-tight flex-1'>
-                        CortexAI
-                    </span>
-                    <span className='text-[10px] font-medium bg-indigo-500/10 border text-indigo-400 border-indigo-500/20 px-2 py-0.5 rounded-full tracking-wide'>
-                      free
-                    </span>
-                    <button className='flex items-center justify-center w-7 h-7 rounded-lg hover:text-slate-200 text-slate-500 hover:bg-white/[0.05] transition-colors duration-150 bg-transparent border-none cursor-pointer'
-                    onClick={()=>setcollapse(true)}>
-                      <PenBoxIcon size={14}/>
-                    </button>
-                </div>
+  };
 
-                <div className='px-4 pt-4 pb-1'>
-                    <button className='w-full flex items-center justify-center text-white gap-2 text-sm font-medium  bg-linear-to-br from-indigo-500 to-violet-700 rounded-xl py-[10px] border-none cursor-pointer hover:opacity-90 transition-opacity duration-150' onClick={createconvo}>
-                          <Plus size={15}/>
-                          New Chat
-                    </button>
-                  
+  const handleLogout = async () => {
+   await logout();
+   setUser(null);
+   selectConvo(null);
+  };
 
-                </div>
+  if (collapsed) {
+   return (
+     <div className="hidden lg:flex flex-col items-center w-[56px] h-screen bg-[#0d0f14] border-r border-white/[0.06] py-4 gap-1 shrink-0">
+       <button
+         className="flex items-center justify-center w-9 h-9 rounded-xl text-slate-500 hover:text-slate-200 hover:bg-white/[0.05] transition-colors duration-150 bg-transparent border-none cursor-pointer mb-1"
+         onClick={() => setCollapsed(false)}
+       >
+         <PanelRight />
+       </button>
 
-                {conversations.length==0 ? 
-               <div className='px-5 pt-4 pb-1.5 text-[10.5px] font-semibold uppercase tracking-widest text-slate-600'>
-               NO RECENT CONVERSATIONS
-                </div>
-                :
-                <div className='px-5 pt-4 pb-1.5 text-[10.5px] font-semibold uppercase tracking-widest text-slate-600'>
-                    RECENT CONVERSATIONS
-                </div>}
+       <button
+         className="flex items-center justify-center w-9 h-9 rounded-xl text-slate-500 hover:text-slate-200 hover:bg-white/[0.05] transition-colors duration-150 bg-transparent border-none cursor-pointer"
+         onClick={() => selectConvo(null)}
+       >
+         <Plus size={17} />
+       </button>
 
+       <div className="flex-1 overflow-y-auto px-2.5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pt-5">
+         {conversations.map((conv, index) => {
+           const isActive = selected?._id === conv?._id;
+           return (
+             <div
+               key={conv?._id || conv?.id || index}
+               onClick={() => selectConvo(conv)}
+               className={`flex items-center justify-center cursor-pointer mb-0.5 px-3 py-2.5 rounded-[10px] border transition-colors duration-150 ${
+                 isActive
+                   ? 'bg-indigo-500/10 border-indigo-500/[0.18]'
+                   : 'bg-transparent border-transparent'
+               }`}
+             >
+               <div
+                 className={`flex items-center justify-center shrink-0 w-[20px] h-[20px] rounded-lg transition-colors duration-150 ${
+                   isActive ? 'bg-indigo-500/15 text-indigo-400' : 'bg-white/[0.05] text-slate-500'
+                 }`}
+               >
+                 <MessagesSquare size={17} />
+               </div>
+             </div>
+           );
+         })}
+       </div>
 
-                <div className='flex-1 overflow-y-auto px-2.5 pb-2 [scrollbar-width:none] [& ::- webkit-scrollbar]:hidden'>
-                    {
-                      conversations.map((conv)=>{
-                        const isactive = conv?._id==selected?._id
-                  
-                        return (
-                        <div 
-                        onClick={()=>selectconv(conv)}
-                        className={`flex items-center gap-2.5 cursor-pointer mb-0.5 px-3 py-2.5 rounded-[10px] border transition-colors duration-150 ${isactive} ? bg-indigo-500/10 border-indigo-500/[0.18] : bg-white/[0.05] border-transparent`}>
-                            <MessagesSquare/>
-                            <span>{conv.title || "Ne Chat"}</span>
-                            
-                        </div>
-                        )
-                        
-                      })
-                    }
+       <div className="relative shrink-0">
+         {user?.avatar && !imageError ? (
+           <img
+             className="w-9 h-9 rounded-[10px] object-cover border-2 border-indigo-500/25"
+             src={user.avatar}
+             alt="User avatar"
+             onError={() => setImageError(true)}
+           />
+         ) : (
+           <div className="w-9 h-9 rounded-[10px] bg-white/[0.06] flex items-center justify-center">
+             <User size={15} className="text-slate-400" />
+           </div>
+         )}
+       </div>
+     </div>
+   );
+  }
 
-                </div>
+  return (
+   <div className="fixed lg:static inset-y-0 left-0 z-50 w-67.5 h-screen shrink-0 bg-[#0d0f14] border-r border-white/6">
+     <div className="flex flex-col h-full">
+       <div className="flex items-center gap-2.5 px-4 py-4 border-b border-white/12">
+         <div className="hidden lg:flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-white/[0.05] transition-colors duration-150 bg-transparent border-none cursor-pointer">
+           <PanelLeftIcon />
+         </div>
+         <span className="text-[16px] font-semibold text-slate-100 tracking-tight flex-1">CortexAI</span>
+         <span className="text-[10px] font-medium bg-indigo-500/10 border text-indigo-400 border-indigo-500/20 px-2 py-0.5 rounded-full tracking-wide">
+           free
+         </span>
+         <button
+           className="flex items-center justify-center w-7 h-7 rounded-lg hover:text-slate-200 text-slate-500 hover:bg-white/[0.05] transition-colors duration-150 bg-transparent border-none cursor-pointer"
+           onClick={() => setCollapsed(true)}
+         >
+           <PenBoxIcon size={14} />
+         </button>
+       </div>
 
-                <div className='h-px mx-2.5 bg-white/[0.6]'>
-                 <div className='px-3.5 py-3.5'>
-                    {
-                        user ? (<div className='flex items-center gap-2.5 cursor-pointer rounded-xl px-3 py-2.5 hover:bg-white/[0.05] transition-colors duration-150'>
-                            <div className='relative shrink-0'>
-                                {
-                                    (user?.avatar  || !error)
-                                    ?
-                                    <img src={user.avatar}  onError={()=>seterror(true)}/>
-                                
-                                    :
-                                    <User/>
-                                }
+       <div className="px-4 pt-4 pb-1">
+         <button
+           className="w-full flex items-center justify-center text-white gap-2 text-sm font-medium bg-linear-to-br from-indigo-500 to-violet-700 rounded-xl py-[10px] border-none cursor-pointer hover:opacity-90 transition-opacity duration-150"
+           onClick={handleCreateConversation}
+         >
+           <Plus size={15} />
+           New Chat
+         </button>
+       </div>
 
-                            </div>
-                            <div>
-                                {user.name}
-                            </div>
+       {conversations.length === 0 ? (
+         <div className="px-5 pt-4 pb-1.5 text-[10.5px] font-semibold uppercase tracking-widest text-slate-600">
+           NO RECENT CONVERSATIONS
+         </div>
+       ) : (
+         <div className="px-5 pt-4 pb-1.5 text-[10.5px] font-semibold uppercase tracking-widest text-slate-600">
+           RECENT CONVERSATIONS
+         </div>
+       )}
 
-                        </div>) :
-                         (<button>
-                            Login
-                         </button>)
-                    }
+       <div className="flex-1 overflow-y-auto px-2.5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+         {conversations.map((conv, index) => {
+           const isActive = conv?._id === selected?._id;
 
-                 </div>
+           return (
+             <div
+               key={conv?._id || conv?.id || index}
+               onClick={() => selectConvo(conv)}
+               className={`flex items-center gap-2.5 cursor-pointer mb-0.5 px-3 py-2.5 rounded-[10px] border transition-colors duration-150 ${
+                 isActive
+                   ? 'bg-indigo-500/10 border-indigo-500/[0.18]'
+                   : 'bg-white/[0.05] border-transparent'
+               }`}
+             >
+               <MessagesSquare size={16} />
+               <span>{conv?.title || 'New Chat'}</span>
+             </div>
+           );
+         })}
+       </div>
 
-                </div>
+       <div className="h-px mx-2.5 bg-white/[0.6]">
+         <div className="px-3.5 py-3.5">
+           {user ? (
+             <div className="flex items-center gap-2.5 cursor-pointer rounded-xl px-3 py-2.5 hover:bg-white/[0.05] transition-colors duration-150">
+               <div className="relative shrink-0">
+                 {user?.avatar && !imageError ? (
+                   <img
+                     className="w-9 h-9 rounded-[10px] object-cover border-2 border-indigo-500/25"
+                     src={user.avatar}
+                     alt="User avatar"
+                     onError={() => setImageError(true)}
+                   />
+                 ) : (
+                   <div className="w-9 h-9 rounded-[10px] bg-white/[0.06] flex items-center justify-center">
+                     <User size={15} className="text-slate-400" />
+                   </div>
+                 )}
+               </div>
 
-                
+               <div className="flex-1 min-w-0">
+                 <p className="text-[13.5px] font-semibold text-slate-100 truncate">{user?.name || 'User'}</p>
+               </div>
 
-            </div>
-        </div>
-    )
-}
+               <div className="flex gap-1">
+                 <button className="flex items-center justify-center w-7 h-7 rounded-[7px] border-none bg-transparent text-yellow-600 cursor-pointer hover:bg-white/[0.08] hover:text-slate-400 transition-all duration-150">
+                   <Coins size={16} />
+                 </button>
+                 <button
+                   className="flex items-center justify-center w-7 h-7 rounded-[7px] border-none bg-transparent text-slate-600 cursor-pointer hover:bg-white/[0.08] hover:text-slate-400 transition-all duration-150"
+                   onClick={handleLogout}
+                 >
+                   <LogOut size={16} />
+                 </button>
+               </div>
+             </div>
+           ) : (
+             <button className="w-full flex items-center justify-center gap-2 text-sm font-medium text-slate-200 bg-white/[0.05] border border-white/[0.08] rounded-xl py-[11px] cursor-pointer hover:bg-white/[0.08] transition-colors duration-150">
+               Login
+             </button>
+           )}
+         </div>
+       </div>
+     </div>
+   </div>
+  );
+};
 
-export default Sidebar
+export default Sidebar;

@@ -1,4 +1,4 @@
-import { getmodel } from "../config/LLMModels"
+import { getmodel } from "../config/LLMModels.js"
 
 
 

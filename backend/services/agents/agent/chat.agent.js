@@ -1,4 +1,4 @@
-import { getmodel } from "../src/config/LLMModels"
+import { getmodel } from "../src/config/LLMModels.js"
 
 
 export const chat = async (state)=>{
