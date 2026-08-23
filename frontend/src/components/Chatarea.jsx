@@ -1,6 +1,6 @@
 import { useEffect } from "react"
 import ChatInput from "./ChatInput"
-// import MessageArea from "./MessageArea"
+import MessageArea from "./MessageArea"
 import Nav from "./Nav"
 import useChatStore from "../store/ChatStore.js"
 import GetMessages from "../features/GetMessages.js"
@@ -13,7 +13,7 @@ const Chatarea = () => {
     const getmessage=async()=>{
      if(selectConvo){
       const data = await GetMessages(selectConvo._id)
-     setMessage(data)
+     setMessage(data.messages)
      }
     }
     getmessage()
@@ -21,7 +21,7 @@ const Chatarea = () => {
   return (
     <div className="flex flex-col flex-1">
       <Nav/>
-      {/* <MessageArea/> */}
+      <MessageArea/>
       <ChatInput/>
     </div>
   )
