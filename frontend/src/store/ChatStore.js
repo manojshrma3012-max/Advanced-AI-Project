@@ -20,6 +20,17 @@ const useChatStore = create((set) => ({
   addMessages : (newmsg)=>
   set((state)=>({
     messages : [...state.messages,newmsg]
+  })),
+
+  setConvotitle : ({title,convoID})=>
+  set((state) => ({
+    conversations: state.conversations.map((conv) =>
+      conv._id === convoID ? { ...conv, title } : conv
+    ),
+    selectedConv:
+      state.selectedConv?._id === convoID
+        ? { ...state.selectedConv, title }
+        : state.selectedConv,
   }))
 
 }));

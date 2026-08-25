@@ -12,6 +12,7 @@ const Chatarea = () => {
   useEffect(()=>{
     const getmessage=async()=>{
      if(selectConvo){
+      if(selectConvo.title=="New Conversation") return
       const data = await GetMessages(selectConvo._id)
      setMessage(data.messages)
      }
