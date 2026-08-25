@@ -41,10 +41,12 @@ export const getConversation = async (req,res)=>{
 export const updateConversation = async (req,res)=>{
     const {conversationId,title} = req.body
     try{
+        console.log(conversationId,title)
         const updatedConversation = await Conversation.findByIdAndUpdate(conversationId,{
             updatedAt : Date.now(),
             title : title
         },{new : true})
+        console.log(updateConversation)
         res.status(200).json({
             success : true,
             message : "conversation updated successfully",
@@ -55,17 +57,19 @@ export const updateConversation = async (req,res)=>{
             success : false,
             message : error.message
         })
+        console.log(error)
     }
 }
 
 export const saveChat = async (req,res)=>{
-    const {role,content,convo} = req.body
+    const {role,content,convo,images} = req.body
     console.log(convo)
     try{
         const message = await Chat.create({
             ConversationId : convo,
             role : role,
-            content : content
+            content : content,
+            images:images
         })
         res.status(201).json({
             success : true,

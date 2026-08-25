@@ -9,7 +9,8 @@ const chatSchema = new mongoose.Schema({
         type:String,
         enum:['user','assistant'],
     },
-    content: String
+    content: String,
+    images:[String]
 
 },{timestamps:true})
 const Chat = mongoose.model('Chat',chatSchema)
