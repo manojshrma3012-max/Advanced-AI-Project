@@ -21,8 +21,8 @@ graph.addNode("coding",coding)
 
 
 graph.addEdge("__start__","router")
-graph.addConditionalEdges("router",(st)=>{
-    switch (st.agent) {
+graph.addConditionalEdges("router",(state)=>{
+    switch (state.agent) {
         case "chat":
             return "chat"
         case "search":

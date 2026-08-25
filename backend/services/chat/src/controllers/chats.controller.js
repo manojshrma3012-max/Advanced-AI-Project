@@ -23,7 +23,6 @@ export const createConversation = async (req,res)=>{
 export const getConversation = async (req,res)=>{
     try{
         const userID = req.headers['x-user-id']
-        console.log('userID',userID)
         const newConversastion = await Conversation.find({
             userId : userID,
         }).sort({updatedAt : -1})
@@ -60,10 +59,11 @@ export const updateConversation = async (req,res)=>{
 }
 
 export const saveChat = async (req,res)=>{
-    const {role,content,conversationId} = req.body
+    const {role,content,convo} = req.body
+    console.log(convo)
     try{
         const message = await Chat.create({
-            ConversationId : conversationId,
+            ConversationId : convo,
             role : role,
             content : content
         })
@@ -84,7 +84,7 @@ export const getChats = async (req,res)=>{
     try{
         const messages = await Chat.find({
             ConversationId : req.params.convoID
-        }).sort({createdAt : -1})
+        })
         res.status(200).json({
             success : true,
             message : "messages found successfully",

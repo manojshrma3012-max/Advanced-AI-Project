@@ -3,6 +3,7 @@ const chatSchema = new mongoose.Schema({
     ConversationId:{
         type:mongoose.Schema.Types.ObjectId,
         ref:'Conversation',
+     
     },
     role:{
         type:String,

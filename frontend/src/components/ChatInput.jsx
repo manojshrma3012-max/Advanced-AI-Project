@@ -6,13 +6,20 @@ import useChatStore from '../store/ChatStore';
 
 const ChatInput = () => {
     const selectConvo = useChatStore((state) => state.selectedConv );
+    const addmessages = useChatStore((state)=>state.addMessages )
+
     const [value, setvalue] = useState("")
     const handleaimessage = async ()=>{
+        console.log(selectConvo._id)
         const payload = {
             input : value.trim(),
             conversationID: selectConvo._id
         }
+        addmessages({role:"user",content:value})
+        setvalue(" ")
+        console.log(payload)
         const data = await getairesp(payload)
+          addmessages({role:"assistant",content:data.aimessage})
         console.log(data)
     }
   return (
@@ -20,7 +27,7 @@ const ChatInput = () => {
         <div className='flex flex-col gap-2 bg-white/[0.03] border border-white/[0.07] rounded-2xl px-4 pt-3.5 pb-3'>
           <textarea
           onChange={(e)=>setvalue(e.target.value)}
-          value={value.trim()}
+          value={value}
           placeholder='Ask Anything...'
           className="w-full bg-transparent outline-none resize-none text-[14px] text-slate-200 placeholder:text-slate-600 leading-relaxed [scrollbar-width:none] [&::-webkit-scrollbar]:hidden disabled:opacity-50"
           rows={3}

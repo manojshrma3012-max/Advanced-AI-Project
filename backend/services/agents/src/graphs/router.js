@@ -3,6 +3,13 @@ import { getmodel } from "../config/LLMModels.js"
 
 
 export const router = async (state)=>{
+    if( state.agent && state.agent != "auto"){
+        return {
+    ...state,
+    agent : state.agent
+}
+
+    }
     const llm = getmodel("router")
     const routerPrompt = `
 You are a router agent in a multi-agent workflow.
@@ -49,7 +56,7 @@ user Query:
 ${state.prompt}
 `;
 const response = await llm.invoke(routerPrompt)
-console.log(response)
+console.log("response is :",response)
 return {
     ...state,
     agent : response.content.trim().toLowerCase()

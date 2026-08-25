@@ -16,7 +16,11 @@ const useChatStore = create((set) => ({
   selectConvo: (selectedConv) =>
     set({ selectedConv }),
   setMessages : (messages)=>
-  set({messages})
+  set({messages}),
+  addMessages : (newmsg)=>
+  set((state)=>({
+    messages : [...state.messages,newmsg]
+  }))
 
 }));
 
